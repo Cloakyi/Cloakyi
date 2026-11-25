@@ -4,7 +4,7 @@
 
 ## Hallo, ich bin Cloaki, ein undefiniertes Lebewesen im Internet
 
-Ich bin Furry, Gamer und Streamer aus Deutschland. Hier liegt der Quelltext von dem, was ich baue: vor allem InNoteBox, meine Notizen-App für Android, und Solid Self, eine Mod für Minecraft.
+Ich bin Furry, Gamer und Streamer aus Deutschland. Hier liegt der Quelltext von dem, was ich baue: vor allem [InNoteBox](https://innotebox.de), meine Notizen-App für Android, und Solid Self, eine Mod für Minecraft.
 
 <sub>Hi, I’m Cloaki, an undefined creature on the internet. Furry, gamer and streamer from Germany. This is where the code of my projects lives: InNoteBox, a note app for Android, and Solid Self, a mod for Minecraft.</sub>
 
