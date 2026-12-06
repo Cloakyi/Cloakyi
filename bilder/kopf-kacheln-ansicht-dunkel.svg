@@ -21,8 +21,8 @@
 <rect x="26" y="29" width="18" height="2" rx="1" fill="#9CAAD5"/><rect x="26" y="35" width="18" height="2" rx="1" fill="#9CAAD5"/><rect x="26" y="41" width="18" height="2" rx="1" fill="#9CAAD5"/>
 <rect x="68" y="14" width="726" height="44" rx="22" fill="#051D4B"/>
 <circle cx="95" cy="34" r="6.5" fill="none" stroke="#9CAAD5" stroke-width="2"/><path d="M100 39l5.5 5.5" stroke="#9CAAD5" stroke-width="2.2" stroke-linecap="round"/>
-<g transform="translate(120.0 42.0) scale(0.00800 -0.00800)" fill="#9CAAD5"><use href="#g400-73" x="0"/><use href="#g400-110" x="490"/><use href="#g400-78" x="2062"/><use href="#g400-111" x="3478"/><use href="#g400-116" x="4670"/><use href="#g400-105" x="5400"/><use href="#g400-122" x="5852"/><use href="#g400-101" x="6815"/><use href="#g400-110" x="7941"/><use href="#g400-115" x="9513"/><use href="#g400-117" x="10456"/><use href="#g400-99" x="11578"/><use href="#g400-104" x="12663"/><use href="#g400-101" x="13785"/><use href="#g400-110" x="14911"/></g>
-<rect x="119" y="27" width="2" height="20" rx="1" fill="#7AAFFF" class="blinken"/>
+<g transform="translate(127.0 42.0) scale(0.00800 -0.00800)" fill="#9CAAD5"><use href="#g400-73" x="0"/><use href="#g400-110" x="490"/><use href="#g400-78" x="2062"/><use href="#g400-111" x="3478"/><use href="#g400-116" x="4670"/><use href="#g400-105" x="5400"/><use href="#g400-122" x="5852"/><use href="#g400-101" x="6815"/><use href="#g400-110" x="7941"/><use href="#g400-115" x="9513"/><use href="#g400-117" x="10456"/><use href="#g400-99" x="11578"/><use href="#g400-104" x="12663"/><use href="#g400-101" x="13785"/><use href="#g400-110" x="14911"/></g>
+<rect x="120" y="27" width="2" height="20" rx="1" fill="#7AAFFF" class="blinken"/>
 <rect x="815" y="27" width="17" height="7" rx="2" fill="none" stroke="#9CAAD5" stroke-width="1.8"/><rect x="815" y="37" width="17" height="7" rx="2" fill="none" stroke="#9CAAD5" stroke-width="1.8"/>
 <circle cx="873" cy="30" r="2" fill="#9CAAD5"/><circle cx="873" cy="36" r="2" fill="#9CAAD5"/><circle cx="873" cy="42" r="2" fill="#9CAAD5"/>
 </svg>

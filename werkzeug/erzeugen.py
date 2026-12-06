@@ -278,8 +278,8 @@ def kopfleiste(f, ansicht):
     bild += symbol_menue(26, 29, f["nebentext"])
     bild += '<rect x="68" y="14" width="726" height="44" rx="22" fill="%s"/>' % f["flaeche_hoch"]
     bild += symbol_lupe(95, 34, f["nebentext"])
-    bild += bild.text("In Notizen suchen", 120, 42, 16, f["nebentext"])
-    bild += '<rect x="119" y="27" width="2" height="20" rx="1" fill="%s" class="blinken"/>' % f["primaer"]
+    bild += bild.text("In Notizen suchen", 127, 42, 16, f["nebentext"])
+    bild += '<rect x="120" y="27" width="2" height="20" rx="1" fill="%s" class="blinken"/>' % f["primaer"]
     # Das Symbol zeigt, wohin der Knopf umschaltet, wie in der App
     if ansicht == "kacheln":
         bild += symbol_liste(815, 27, f["nebentext"])
