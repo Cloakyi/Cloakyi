@@ -262,7 +262,7 @@ def karte(x, y, breite, hoehe, fuellung, linie, klasse_verzoegerung, inhalt, ran
 # Wo die Kopfleiste geschnitten wird: (Name, x, Breite)
 LEISTE_TEILE = [("menue", 0, 64), ("suche", 64, 738), ("ansicht", 802, 44), ("mehr", 846, 54)]
 # Wo die Fläche mit den Notizen geschnitten wird; der rechte Streifen trägt den Plusknopf
-INHALT_TEILE = [("notizen", 0, 800), ("neu", 800, 100)]
+INHALT_TEILE = [("flaeche", 0, 800), ("plus", 800, 100)]
 
 
 def symbol_liste(x, y, farbe):
@@ -501,13 +501,13 @@ BESCHREIBUNG_LEISTE = {
     "mehr": {"kacheln": "Mehr", "liste": "Mehr"},
 }
 BESCHREIBUNG_INHALT = {
-    "notizen": {
+    "flaeche": {
         "kacheln": "Mein Avatar steht neben Notizen über mich: Hallo, ich bin Cloaki, ein undefiniertes Lebewesen "
                    "im Internet. Furry, Gamer und Streamer aus Deutschland. Dazu eine Sprachnotiz, woran ich gerade "
                    "sitze und womit ich baue.",
         "liste": "Mein Avatar steht neben allen Notizen über mich, untereinander als Liste.",
     },
-    "neu": {"kacheln": "Neue Notiz: Kontakt", "liste": "Neue Notiz: Kontakt"},
+    "plus": {"kacheln": "Neue Notiz: Kontakt", "liste": "Neue Notiz: Kontakt"},
 }
 
 
