@@ -13,7 +13,7 @@ Ich bin Furry, Gamer und Streamer aus Deutschland. Hier liegt der Quelltext von 
 ### Projekte
 
 <a href="https://github.com/Cloakyi/innotebox"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/innotebox-dunkel.svg"><img src="bilder/innotebox-hell.svg" width="49%" alt="InNoteBox: Notizen-App für Android. Eingang, Workspace und Archiv. Ohne Konto und ohne Server, KI nur auf dem Gerät, Abgleich über dein eigenes Google Drive."></picture></a>
-<a href="https://github.com/Cloakyi/solid-self"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/solid-self-dunkel.svg"><img src="bilder/solid-self-hell.svg" width="49%" alt="Solid Self: Mod für Minecraft. Mit Iris-Shadern sind Spieler wieder fest statt durchsichtig, und Umrisse in der Welt erfassen sie endlich auch."></picture></a>
+<a href="https://github.com/Cloakyi/solid-self"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/solid-self-dunkel.svg"><img src="bilder/solid-self-hell.svg" width="49%" alt="Solid Self: Mod für Minecraft. Mit Iris-Shadern sind Spieler, Köpfe, Piglins und NPCs wieder fest statt durchsichtig, und Umrisse in der Welt erfassen sie endlich auch. Für Minecraft 26.1 bis 26.3."></picture></a>
 
 ### Wo du mich findest
 
