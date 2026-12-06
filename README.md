@@ -1,6 +1,8 @@
-<a href="https://cloaki.de">
-<picture><source media="(prefers-color-scheme: dark)" srcset="bilder/kopf-dunkel.svg"><img src="bilder/kopf-hell.svg" width="100%" alt="Mein Avatar steht neben dem Eingang der App InNoteBox. In der Suchleiste tippt sich „Hallo, ich bin Cloaki, ein undefiniertes Lebewesen im Internet.“, darunter liegen Notizen: wer ich bin, woran ich gerade sitze und womit ich baue."></picture>
-</a>
+<a href="https://cloaki.de"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/kopf-kacheln-menue-dunkel.svg"><img src="bilder/kopf-kacheln-menue-hell.svg" width="7.1%" alt="Menü"></picture></a><a href="https://github.com/search?q=user%3ACloakyi&type=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/kopf-kacheln-suche-dunkel.svg"><img src="bilder/kopf-kacheln-suche-hell.svg" width="81.9%" alt="In meinen Projekten suchen"></picture></a><a href="https://github.com/Cloakyi/Cloakyi/blob/main/LISTE.md"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/kopf-kacheln-ansicht-dunkel.svg"><img src="bilder/kopf-kacheln-ansicht-hell.svg" width="4.9%" alt="Als Liste anzeigen"></picture></a><a href="https://cloaki.de"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/kopf-kacheln-mehr-dunkel.svg"><img src="bilder/kopf-kacheln-mehr-hell.svg" width="6%" alt="Mehr auf cloaki.de"></picture></a>
+
+<a href="https://cloaki.de"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/kopf-kacheln-notizen-dunkel.svg"><img src="bilder/kopf-kacheln-notizen-hell.svg" width="100%" alt="Mein Avatar steht neben Notizen über mich: Hallo, ich bin Cloaki, ein undefiniertes Lebewesen im Internet. Furry, Gamer und Streamer aus Deutschland. Dazu woran ich gerade sitze und womit ich baue."></picture></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="bilder/kopf-unten-sprachnotiz-dunkel.svg"><img src="bilder/kopf-unten-sprachnotiz-hell.svg" width="88.9%" alt="Sprachnotiz: Idee für den nächsten Stream"></picture><a href="https://github.com/Cloakyi#kontakt"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/kopf-unten-neu-dunkel.svg"><img src="bilder/kopf-unten-neu-hell.svg" width="11.1%" alt="Neue Notiz: Kontakt"></picture></a>
 
 ## Hallo, ich bin Cloaki, ein undefiniertes Lebewesen im Internet
 

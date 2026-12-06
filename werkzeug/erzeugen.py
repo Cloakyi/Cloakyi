@@ -176,15 +176,18 @@ class Bild:
             links += b + abstand
         return "".join(teile), oben + 24 - y
 
-    def fertig(self, beschreibung):
+    def fertig(self, beschreibung, ausschnitt=None):
+        """ausschnitt=(x, breite) gibt nur einen senkrechten Streifen aus. So zerfällt ein Bild in
+        Teile, die nebeneinander liegen und je einen eigenen Link tragen können."""
         glyphen = []
         for gewicht, z in sorted(self.zeichen):
             pfad = SCHRIFT["gewichte"][str(gewicht)][z][1]
             glyphen.append('<path id="g%d-%d" d="%s"/>' % (gewicht, ord(z), pfad))
+        x, breite = ausschnitt or (0, self.breite)
         return (
-            '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" '
+            '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="%d 0 %d %d" '
             'role="img" aria-label="%s">\n<title>%s</title>\n<style>%s</style>\n<defs>%s</defs>\n%s\n</svg>\n'
-            % (self.breite, self.hoehe, self.breite, self.hoehe, beschreibung, beschreibung,
+            % (breite, self.hoehe, x, breite, self.hoehe, beschreibung, beschreibung,
                ANIMATION, "".join(glyphen), "\n".join(self.teile)))
 
 
@@ -251,116 +254,160 @@ def karte(x, y, breite, hoehe, fuellung, linie, klasse_verzoegerung, inhalt, ran
         verzoegerung(klasse_verzoegerung), x, y, breite, hoehe, fuellung, rahmen, inhalt)
 
 
-# Das Kopfbild: der Eingang von InNoteBox, gefüllt mit Notizen über Cloaki
+# Das Kopfbild: der Eingang von InNoteBox, gefüllt mit Notizen über Cloaki.
+# Es besteht aus drei Leisten untereinander, damit Menü, Suche, Ansicht, Sprachnotiz und
+# Plusknopf je einen eigenen Link tragen können (GitHub kennt in Bildern keine Klickflächen).
 
-def kopfbild(f):
-    B, H = 900, 500
-    bild = Bild(B, H, "Cloaki")
-    bild += '<clipPath id="rahmen"><rect width="%d" height="%d" rx="28"/></clipPath>' % (B, H)
-    bild += '<g clip-path="url(#rahmen)">'
-    bild += '<rect width="%d" height="%d" fill="%s"/>' % (B, H, f["hintergrund"])
+# Wo die Kopfleiste geschnitten wird: (Name, x, Breite)
+LEISTE_TEILE = [("menue", 0, 64), ("suche", 64, 738), ("ansicht", 802, 44), ("mehr", 846, 54)]
+# Wo die untere Leiste geschnitten wird
+UNTEN_TEILE = [("sprachnotiz", 0, 800), ("neu", 800, 100)]
 
-    # Der Avatar steht links und sieht in den Eingang hinein
-    bild += '<image href="%s" x="6" y="104" width="345" height="400" preserveAspectRatio="xMidYMax meet"/>' % (
-        bild_daten("avatar.webp", "webp"))
 
-    # Kopfzeile mit Suchleiste, in die sich der Name tippt
-    bild += '<rect width="%d" height="72" fill="%s"/>' % (B, f["leiste"])
+def symbol_liste(x, y, farbe):
+    return "".join('<rect x="%d" y="%d" width="17" height="7" rx="2" fill="none" stroke="%s" stroke-width="1.8"/>'
+                   % (x, y + dy, farbe) for dy in (0, 10))
+
+
+def kopfleiste(f, ansicht):
+    """Die Leiste oben: Menü, Suchleiste, Umschalter zwischen Kacheln und Liste, Mehr."""
+    B, H = 900, 72
+    bild = Bild(B, H, "Kopfleiste")
+    bild += '<clipPath id="rahmen"><rect width="%d" height="%d" rx="22"/></clipPath>' % (B, H)
+    bild += '<g clip-path="url(#rahmen)"><rect width="%d" height="%d" fill="%s"/></g>' % (B, H, f["leiste"])
     bild += symbol_menue(26, 29, f["nebentext"])
-    bild += '<rect x="64" y="14" width="820" height="44" rx="22" fill="%s"/>' % f["flaeche_hoch"]
-    bild += symbol_lupe(91, 34, f["nebentext"])
-    bild += '<g class="weg"%s>%s</g>' % (verzoegerung(.9), bild.text("In Notizen suchen", 116, 42, 16, f["nebentext"]))
-    gruss = "Hallo, ich bin Cloaki, ein undefiniertes Lebewesen im Internet."
-    beginn, takt = 1.1, .055
-    bild += bild.text(gruss, 116, 42, 16, f["text"],
-                      je_zeichen=lambda i: ' class="z"%s' % verzoegerung(beginn + i * takt))
-    stellen, links = [], 116
-    for z in gruss:
-        stellen.append(links)
-        links += bild.textbreite(z, 16)
-    stellen.append(links)
-    zeiten = ";".join("%.4f" % (i / len(stellen)) for i in range(len(stellen)))
-    bild += ('<rect x="116" y="27" width="2" height="20" rx="1" fill="%s" class="blinken">'
-             '<animate attributeName="x" values="%s" keyTimes="%s" calcMode="discrete" '
-             'begin="%.2fs" dur="%.3fs" fill="freeze"/></rect>'
-             % (f["primaer"], ";".join("%.1f" % s for s in stellen), zeiten, beginn, takt * len(stellen)))
-    bild += symbol_raster(818, 26, f["nebentext"])
-    bild += symbol_mehr(860, 36, f["nebentext"])
+    bild += '<rect x="68" y="14" width="726" height="44" rx="22" fill="%s"/>' % f["flaeche_hoch"]
+    bild += symbol_lupe(95, 34, f["nebentext"])
+    bild += bild.text("In Notizen suchen", 120, 42, 16, f["nebentext"])
+    bild += '<rect x="119" y="27" width="2" height="20" rx="1" fill="%s" class="blinken"/>' % f["primaer"]
+    # Das Symbol zeigt, wohin der Knopf umschaltet, wie in der App
+    if ansicht == "kacheln":
+        bild += symbol_liste(815, 27, f["nebentext"])
+    else:
+        bild += symbol_raster(815, 26, f["nebentext"])
+    bild += symbol_mehr(873, 36, f["nebentext"])
+    return bild
 
-    # Zwei Spalten wie das Raster der App
-    a, b, sb = 362, 627, 258
-    bild += '<g class="k"%s>%s</g>' % (verzoegerung(.15), bild.text("Favoriten", a + 4, 98, 14, f["primaer"], 500))
 
-    # Favorit mit goldenem Rahmen und Stern
-    inhalt = bild.text("Cloaki", a + 16, 140, 19, f["text"], 600)
-    inhalt += symbol_stern(a + sb - 26, 133, 8, GOLD)
-    absatz, hoehe = bild.absatz("Furry, Gamer und Streamer aus Deutschland. Ich baue Apps und Mods.",
-                                a + 16, 166, sb - 32, 14.5, f["text"], 21)
-    inhalt += absatz
-    oben_pillen = 166 + hoehe - 2
-    pillen, hoehe = bild.pillen([("Twitch", TAG["lila"]), ("YouTube", TAG["rot"]), ("TikTok", TAG["tuerkis"])],
-                                a + 16, oben_pillen, sb - 32, f["text"])
-    inhalt += pillen
-    hoehe_karte = oben_pillen + hoehe + 16 - 112
-    gold = '<rect x="%d" y="%d" width="%d" height="%d" rx="16" fill="none" stroke="%s" stroke-width="2"/>' % (
-        a + 1, 113, sb - 2, hoehe_karte - 2, GOLD)
-    bild += karte(a, 112, sb, hoehe_karte, f["karte"], f["linie"], .3, inhalt, rand=gold)
+def notizen(bild, f, links, oben, breite, spalten):
+    """Legt die Notizen über Cloaki in eine oder zwei Spalten und gibt die Höhe zurück."""
+    abstand = 12
+    sb = (breite - abstand) // 2 if spalten == 2 else breite
+    karten = []
 
-    # Sprachnotiz mit Tonspur, die abspielt
-    y = 112 + hoehe_karte + 12
-    inhalt = bild.text("Idee für den nächsten Stream", a + 16, y + 30, 15, f["text"], 500)
-    inhalt += '<circle cx="%d" cy="%d" r="18" fill="%s" fill-opacity=".18"/>' % (a + 34, y + 66, f["text"])
-    inhalt += '<path d="M%d %dl12 7-12 7z" fill="%s"/>' % (a + 30, y + 59, f["text"])
-    hoehen = welle(31)
-    balken = "".join('<rect x="%d" y="%.1f" width="3" height="%.1f" rx="1.5"/>' % (
-        a + 62 + i * 5, y + 66 - h * 15, h * 30) for i, h in enumerate(hoehen))
-    breite_welle = len(hoehen) * 5
-    inhalt += '<g fill="%s" fill-opacity=".3">%s</g>' % (f["text"], balken)
-    inhalt += ('<clipPath id="gespielt"><rect x="%d" y="%d" width="0" height="40">'
-               '<animate attributeName="width" values="0;%d;%d" keyTimes="0;.85;1" dur="9s" begin="1.5s" '
-               'repeatCount="indefinite"/></rect></clipPath>' % (a + 60, y + 46, breite_welle, breite_welle))
-    inhalt += '<g fill="%s" clip-path="url(#gespielt)">%s</g>' % (f["text"], balken)
-    inhalt += bild.text("0:42", a + sb - 16, y + 71, 12, f["text"], 500, anker="end")
-    bild += karte(a, y, sb, 98, f["karte"], f["linie"], .45, inhalt)
-
-    # Angeschnittene Karte unten, damit es nach mehr aussieht
-    y += 98 + 12
-    grund, schrift = f["dunkellila"]
-    inhalt = bild.text("Discord", a + 16, y + 30, 15, schrift, 500)
-    inhalt += bild.text("Server auf Deutsch und Englisch.", a + 16, y + 55, 14.5, schrift)
-    bild += karte(a, y, sb, 120, grund, f["linie"], .6, inhalt)
+    # Favorit mit goldenem Rahmen und Stern, darin der Gruß
+    def favorit(x, y):
+        inhalt = bild.text("Cloaki", x + 16, y + 28, 19, f["text"], 600)
+        inhalt += symbol_stern(x + sb - 26, y + 21, 8, GOLD)
+        absatz, hoehe = bild.absatz(
+            "Hallo, ich bin Cloaki, ein undefiniertes Lebewesen im Internet. "
+            "Furry, Gamer und Streamer aus Deutschland. Ich baue Apps und Mods.",
+            x + 16, y + 54, sb - 32, 14.5, f["text"], 21)
+        inhalt += absatz
+        oben_pillen = y + 54 + hoehe - 2
+        pillen, hp = bild.pillen([("Twitch", TAG["lila"]), ("YouTube", TAG["rot"]), ("TikTok", TAG["tuerkis"])],
+                                 x + 16, oben_pillen, sb - 32, f["text"])
+        inhalt += pillen
+        h = oben_pillen + hp + 16 - y
+        gold = '<rect x="%d" y="%d" width="%d" height="%d" rx="16" fill="none" stroke="%s" stroke-width="2"/>' % (
+            x + 1, y + 1, sb - 2, h - 2, GOLD)
+        return karte(x, y, sb, h, f["karte"], f["linie"], .3, inhalt, rand=gold), h
 
     # Liste mit dem, woran Cloaki gerade sitzt; die Haken kommen nacheinander
-    y = 112
-    grund, schrift = f["gelb"]
-    inhalt = bild.text("Gerade dran", b + 16, y + 30, 15, schrift, 500)
-    eintraege = [("InNoteBox " + STAND["innotebox"]["fassung"], True), ("Solid Self für Minecraft 26", True),
-                 ("Die nächste Alpha", False), ("Stream vorbereiten", False)]
-    for i, (eintrag, erledigt) in enumerate(eintraege):
-        zy = y + 50 + i * 30
-        inhalt += kasten(b + 16, zy, schrift, grund, erledigt, 2.6 + i * .45)
-        inhalt += bild.text(eintrag, b + 44, zy + 14, 14.5, schrift)
-    blitz = '<rect x="%d" y="%d" width="%d" height="%d" rx="16" fill="none" stroke="%s" stroke-width="2.5" class="blitz"%s/>' % (
-        b + 1, y + 1, sb - 2, 176, ANGEKOMMEN, verzoegerung(3.8))
-    bild += karte(b, y, sb, 178, grund, f["linie"], .4, inhalt + blitz)
+    def gerade_dran(x, y):
+        grund, schrift = f["gelb"]
+        inhalt = bild.text("Gerade dran", x + 16, y + 30, 15, schrift, 500)
+        eintraege = [("InNoteBox " + STAND["innotebox"]["fassung"], True),
+                     ("Solid Self " + STAND["solid_self"]["fassung"], True),
+                     ("Die nächste Alpha", False), ("Stream vorbereiten", False)]
+        for i, (eintrag, erledigt) in enumerate(eintraege):
+            zy = y + 50 + i * 30
+            inhalt += kasten(x + 16, zy, schrift, grund, erledigt, 2.6 + i * .45)
+            inhalt += bild.text(eintrag, x + 44, zy + 14, 14.5, schrift)
+        blitz = ('<rect x="%d" y="%d" width="%d" height="%d" rx="16" fill="none" stroke="%s" stroke-width="2.5" '
+                 'class="blitz"%s/>' % (x + 1, y + 1, sb - 2, 176, ANGEKOMMEN, verzoegerung(3.8)))
+        return karte(x, y, sb, 178, grund, f["linie"], .4, inhalt + blitz), 178
 
     # Werkzeuge als Tags
-    y = 302
-    grund, schrift = f["blau"]
-    inhalt = bild.text("Womit ich baue", b + 16, y + 30, 15, schrift, 500)
-    pillen, hoehe = bild.pillen(
-        [("Kotlin", TAG["lila"]), ("Jetpack Compose", TAG["gruen"]), ("Java", TAG["orange"]),
-         ("Fabric", TAG["gelb"]), ("Firebase", TAG["rot"]), ("VRChat", TAG["indigo"])],
-        b + 16, y + 44, sb - 32, schrift)
-    inhalt += pillen
-    bild += karte(b, y, sb, 44 + hoehe + 16, grund, f["linie"], .55, inhalt)
+    def werkzeuge(x, y):
+        grund, schrift = f["blau"]
+        inhalt = bild.text("Womit ich baue", x + 16, y + 30, 15, schrift, 500)
+        pillen, hoehe = bild.pillen(
+            [("Kotlin", TAG["lila"]), ("Jetpack Compose", TAG["gruen"]), ("Java", TAG["orange"]),
+             ("Fabric", TAG["gelb"]), ("Firebase", TAG["rot"]), ("VRChat", TAG["indigo"])],
+            x + 16, y + 44, sb - 32, schrift)
+        inhalt += pillen
+        h = 44 + hoehe + 16
+        return karte(x, y, sb, h, grund, f["linie"], .55, inhalt), h
 
-    # Der große Plusknopf
-    bild += ('<g class="k"%s><rect x="812" y="412" width="72" height="72" rx="22" fill="%s"/>'
-             '<path d="M848 434v28M834 448h28" stroke="%s" stroke-width="3.2" stroke-linecap="round"/></g>'
-             % (verzoegerung(.8), f["fab"], f["auf_fab"]))
+    def discord(x, y):
+        grund, schrift = f["dunkellila"]
+        inhalt = bild.text("Discord", x + 16, y + 30, 15, schrift, 500)
+        inhalt += bild.text("Server auf Deutsch und Englisch.", x + 16, y + 55, 14.5, schrift)
+        return karte(x, y, sb, 76, grund, f["linie"], .6, inhalt), 76
+
+    if spalten == 2:
+        reihen = [[favorit, discord], [gerade_dran, werkzeuge]]
+    else:
+        reihen = [[favorit, gerade_dran, werkzeuge, discord]]
+    unten = oben
+    for nummer, reihe in enumerate(reihen):
+        x = links + nummer * (sb + abstand)
+        y = oben
+        for zeichnen in reihe:
+            teil, h = zeichnen(x, y)
+            karten.append(teil)
+            y += h + abstand
+        unten = max(unten, y - abstand)
+    for teil in karten:
+        bild += teil
+    return unten - oben
+
+
+def kopfinhalt(f, ansicht):
+    """Die Mitte: links der Avatar, rechts die Notizen als Kacheln oder als Liste."""
+    B = 900
+    probe = Bild(B, 1000, "Probe")
+    hoehe = notizen(probe, f, 362, 44, 522, 2 if ansicht == "kacheln" else 1)
+    H = max(400, 44 + hoehe + 22)
+    bild = Bild(B, H, "Notizen")
+    bild += '<clipPath id="rahmen"><rect width="%d" height="%d" rx="22"/></clipPath>' % (B, H)
+    bild += '<g clip-path="url(#rahmen)">'
+    bild += '<rect width="%d" height="%d" fill="%s"/>' % (B, H, f["hintergrund"])
+    bild += '<image href="%s" x="6" y="%d" width="345" height="400" preserveAspectRatio="xMidYMax meet"/>' % (
+        bild_daten("avatar.webp", "webp"), H - 400)
+    titel = "Favoriten" if ansicht == "kacheln" else "Alle Notizen"
+    bild += '<g class="k"%s>%s</g>' % (verzoegerung(.15), bild.text(titel, 366, 30, 14, f["primaer"], 500))
+    notizen(bild, f, 362, 44, 522, 2 if ansicht == "kacheln" else 1)
     bild += "</g>"
-    return bild.fertig("Cloaki: Furry, Gamer und Streamer aus Deutschland, gezeigt als Eingang der App InNoteBox")
+    return bild
+
+
+def kopfunten(f):
+    """Die untere Leiste: die Sprachnotiz zum Abspielen und der große Plusknopf."""
+    B, H = 900, 96
+    bild = Bild(B, H, "Sprachnotiz")
+    bild += '<clipPath id="rahmen"><rect width="%d" height="%d" rx="22"/></clipPath>' % (B, H)
+    bild += '<g clip-path="url(#rahmen)"><rect width="%d" height="%d" fill="%s"/></g>' % (B, H, f["hintergrund"])
+    x, y, breite = 12, 12, 776
+    inhalt = '<circle cx="%d" cy="%d" r="22" fill="%s" fill-opacity=".18"/>' % (x + 40, y + 36, f["text"])
+    inhalt += '<path d="M%d %dl15 9-15 9z" fill="%s"/>' % (x + 35, y + 27, f["text"])
+    inhalt += bild.text("Idee für den nächsten Stream", x + 76, y + 30, 15, f["text"], 500)
+    hoehen = welle(96)
+    balken = "".join('<rect x="%d" y="%.1f" width="3" height="%.1f" rx="1.5"/>' % (
+        x + 76 + i * 6, y + 52 - h * 9, h * 18) for i, h in enumerate(hoehen) if x + 76 + i * 6 < x + breite - 70)
+    breite_welle = breite - 70 - 76
+    inhalt += '<g fill="%s" fill-opacity=".3">%s</g>' % (f["text"], balken)
+    inhalt += ('<clipPath id="gespielt"><rect x="%d" y="%d" width="0" height="24">'
+               '<animate attributeName="width" values="0;%d;%d" keyTimes="0;.85;1" dur="9s" begin="1.5s" '
+               'repeatCount="indefinite"/></rect></clipPath>' % (x + 74, y + 40, breite_welle, breite_welle))
+    inhalt += '<g fill="%s" clip-path="url(#gespielt)">%s</g>' % (f["text"], balken)
+    inhalt += bild.text("0:42", x + breite - 16, y + 57, 12, f["text"], 500, anker="end")
+    bild += karte(x, y, breite, 72, f["karte"], f["linie"], .45, inhalt)
+    bild += ('<g class="k"%s><rect x="816" y="12" width="72" height="72" rx="22" fill="%s"/>'
+             '<path d="M852 34v28M838 48h28" stroke="%s" stroke-width="3.2" stroke-linecap="round"/></g>'
+             % (verzoegerung(.8), f["fab"], f["auf_fab"]))
+    return bild
 
 
 # Die Karten der Projekte
@@ -384,10 +431,10 @@ def projektkarte(f, art):
         neben = schrift
         titel, unter = "Solid Self", "Mod für Minecraft"
         chip = STAND["solid_self"]["fassung"]
-        text = ("Mit Iris-Shadern sind Spieler wieder fest statt durchsichtig, und Umrisse in der Welt "
-                "erfassen sie endlich auch.")
+        text = ("Mit Iris-Shadern sind Spieler, Köpfe, Piglins und NPCs wieder fest statt durchsichtig, "
+                "und Umrisse in der Welt erfassen sie endlich auch. Für Minecraft 26.1 bis 26.3.")
         tags = [("Java", TAG["orange"]), ("Fabric", TAG["gelb"]), ("Iris", TAG["lavendel"]), ("Mixin", TAG["blau"])]
-        lizenz, symbol = "MIT", bild_daten("solid-self.png", "png")
+        lizenz, symbol = "Solid Self License", bild_daten("solid-self.png", "png")
         rand = '<rect x=".5" y=".5" width="%d" height="%d" rx="16" fill="none" stroke="%s"/>' % (B - 1, H - 1, f["linie"])
     bild += '<rect width="%d" height="%d" rx="16" fill="%s"/>' % (B, H, grund)
     bild += rand
@@ -450,6 +497,23 @@ def meldung(f):
     return bild.fertig("Neu: InNoteBox %s ist da." % fassung)
 
 
+BESCHREIBUNG_LEISTE = {
+    "menue": {"kacheln": "Menü", "liste": "Menü"},
+    "suche": {"kacheln": "Suchleiste: In Notizen suchen", "liste": "Suchleiste: In Notizen suchen"},
+    "ansicht": {"kacheln": "Als Liste anzeigen", "liste": "Als Kacheln anzeigen"},
+    "mehr": {"kacheln": "Mehr", "liste": "Mehr"},
+}
+BESCHREIBUNG_NOTIZEN = {
+    "kacheln": "Mein Avatar steht neben Notizen über mich: Hallo, ich bin Cloaki, ein undefiniertes Lebewesen "
+               "im Internet. Furry, Gamer und Streamer aus Deutschland. Dazu woran ich gerade sitze und womit ich baue.",
+    "liste": "Mein Avatar steht neben allen Notizen über mich, untereinander als Liste.",
+}
+BESCHREIBUNG_UNTEN = {
+    "sprachnotiz": "Sprachnotiz: Idee für den nächsten Stream",
+    "neu": "Neue Notiz: Kontakt",
+}
+
+
 def schreiben(name, inhalt):
     with open(os.path.join(BILDER, name), "w", encoding="utf-8", newline="\n") as datei:
         datei.write(inhalt)
@@ -458,7 +522,16 @@ def schreiben(name, inhalt):
 def main():
     os.makedirs(BILDER, exist_ok=True)
     for f in (DUNKEL, HELL):
-        schreiben("kopf-%s.svg" % f["name"], kopfbild(f))
+        for ansicht in ("kacheln", "liste"):
+            leiste = kopfleiste(f, ansicht)
+            for name, x, breite in LEISTE_TEILE:
+                schreiben("kopf-%s-%s-%s.svg" % (ansicht, name, f["name"]),
+                          leiste.fertig(BESCHREIBUNG_LEISTE[name][ansicht], (x, breite)))
+            schreiben("kopf-%s-notizen-%s.svg" % (ansicht, f["name"]),
+                      kopfinhalt(f, ansicht).fertig(BESCHREIBUNG_NOTIZEN[ansicht]))
+        unten = kopfunten(f)
+        for name, x, breite in UNTEN_TEILE:
+            schreiben("kopf-unten-%s-%s.svg" % (name, f["name"]), unten.fertig(BESCHREIBUNG_UNTEN[name], (x, breite)))
         schreiben("innotebox-%s.svg" % f["name"], projektkarte(f, "innotebox"))
         schreiben("solid-self-%s.svg" % f["name"], projektkarte(f, "solid_self"))
         schreiben("neu-%s.svg" % f["name"], meldung(f))
