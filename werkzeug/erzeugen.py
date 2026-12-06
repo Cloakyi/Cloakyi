@@ -255,13 +255,14 @@ def karte(x, y, breite, hoehe, fuellung, linie, klasse_verzoegerung, inhalt, ran
 
 
 # Das Kopfbild: der Eingang von InNoteBox, gefüllt mit Notizen über Cloaki.
-# Es besteht aus drei Leisten untereinander, damit Menü, Suche, Ansicht, Sprachnotiz und
-# Plusknopf je einen eigenen Link tragen können (GitHub kennt in Bildern keine Klickflächen).
+# Es besteht aus der Kopfleiste und der Fläche mit den Notizen. Beide sind senkrecht in Streifen
+# geschnitten, damit Menü, Suche, Ansicht, Mehr und Plusknopf je einen eigenen Link tragen können
+# (GitHub kennt in Bildern keine Klickflächen).
 
 # Wo die Kopfleiste geschnitten wird: (Name, x, Breite)
 LEISTE_TEILE = [("menue", 0, 64), ("suche", 64, 738), ("ansicht", 802, 44), ("mehr", 846, 54)]
-# Wo die untere Leiste geschnitten wird
-UNTEN_TEILE = [("sprachnotiz", 0, 800), ("neu", 800, 100)]
+# Wo die Fläche mit den Notizen geschnitten wird; der rechte Streifen trägt den Plusknopf
+INHALT_TEILE = [("notizen", 0, 800), ("neu", 800, 100)]
 
 
 def symbol_liste(x, y, farbe):
@@ -340,6 +341,24 @@ def notizen(bild, f, links, oben, breite, spalten):
         h = 44 + hoehe + 16
         return karte(x, y, sb, h, grund, f["linie"], .55, inhalt), h
 
+    # Sprachnotiz mit Tonspur, die abspielt
+    def sprachnotiz(x, y):
+        inhalt = bild.text("Idee für den nächsten Stream", x + 16, y + 30, 15, f["text"], 500)
+        inhalt += '<circle cx="%d" cy="%d" r="18" fill="%s" fill-opacity=".18"/>' % (x + 34, y + 66, f["text"])
+        inhalt += '<path d="M%d %dl12 7-12 7z" fill="%s"/>' % (x + 30, y + 59, f["text"])
+        anzahl = (sb - 62 - 50) // 5
+        hoehen = welle(anzahl)
+        balken = "".join('<rect x="%d" y="%.1f" width="3" height="%.1f" rx="1.5"/>' % (
+            x + 62 + i * 5, y + 66 - h * 15, h * 30) for i, h in enumerate(hoehen))
+        breite_welle = anzahl * 5
+        inhalt += '<g fill="%s" fill-opacity=".3">%s</g>' % (f["text"], balken)
+        inhalt += ('<clipPath id="gespielt"><rect x="%d" y="%d" width="0" height="40">'
+                   '<animate attributeName="width" values="0;%d;%d" keyTimes="0;.85;1" dur="9s" begin="1.5s" '
+                   'repeatCount="indefinite"/></rect></clipPath>' % (x + 60, y + 46, breite_welle, breite_welle))
+        inhalt += '<g fill="%s" clip-path="url(#gespielt)">%s</g>' % (f["text"], balken)
+        inhalt += bild.text("0:42", x + sb - 16, y + 71, 12, f["text"], 500, anker="end")
+        return karte(x, y, sb, 98, f["karte"], f["linie"], .45, inhalt), 98
+
     def discord(x, y):
         grund, schrift = f["dunkellila"]
         inhalt = bild.text("Discord", x + 16, y + 30, 15, schrift, 500)
@@ -347,9 +366,9 @@ def notizen(bild, f, links, oben, breite, spalten):
         return karte(x, y, sb, 76, grund, f["linie"], .6, inhalt), 76
 
     if spalten == 2:
-        reihen = [[favorit, discord], [gerade_dran, werkzeuge]]
+        reihen = [[favorit, sprachnotiz, discord], [gerade_dran, werkzeuge]]
     else:
-        reihen = [[favorit, gerade_dran, werkzeuge, discord]]
+        reihen = [[favorit, sprachnotiz, gerade_dran, werkzeuge, discord]]
     unten = oben
     for nummer, reihe in enumerate(reihen):
         x = links + nummer * (sb + abstand)
@@ -367,9 +386,10 @@ def notizen(bild, f, links, oben, breite, spalten):
 def kopfinhalt(f, ansicht):
     """Die Mitte: links der Avatar, rechts die Notizen als Kacheln oder als Liste."""
     B = 900
+    spalten, breite = (2, 522) if ansicht == "kacheln" else (1, 432)
     probe = Bild(B, 1000, "Probe")
-    hoehe = notizen(probe, f, 362, 44, 522, 2 if ansicht == "kacheln" else 1)
-    H = max(400, 44 + hoehe + 22)
+    hoehe = notizen(probe, f, 362, 44, breite, spalten)
+    H = max(420, 44 + hoehe + 22)
     bild = Bild(B, H, "Notizen")
     bild += '<clipPath id="rahmen"><rect width="%d" height="%d" rx="22"/></clipPath>' % (B, H)
     bild += '<g clip-path="url(#rahmen)">'
@@ -378,35 +398,12 @@ def kopfinhalt(f, ansicht):
         bild_daten("avatar.webp", "webp"), H - 400)
     titel = "Favoriten" if ansicht == "kacheln" else "Alle Notizen"
     bild += '<g class="k"%s>%s</g>' % (verzoegerung(.15), bild.text(titel, 366, 30, 14, f["primaer"], 500))
-    notizen(bild, f, 362, 44, 522, 2 if ansicht == "kacheln" else 1)
+    notizen(bild, f, 362, 44, breite, spalten)
+    # Der große Plusknopf unten rechts
+    bild += ('<g class="k"%s><rect x="812" y="%d" width="72" height="72" rx="22" fill="%s"/>'
+             '<path d="M848 %dv28M834 %dh28" stroke="%s" stroke-width="3.2" stroke-linecap="round"/></g>'
+             % (verzoegerung(.8), H - 88, f["fab"], H - 66, H - 52, f["auf_fab"]))
     bild += "</g>"
-    return bild
-
-
-def kopfunten(f):
-    """Die untere Leiste: die Sprachnotiz zum Abspielen und der große Plusknopf."""
-    B, H = 900, 96
-    bild = Bild(B, H, "Sprachnotiz")
-    bild += '<clipPath id="rahmen"><rect width="%d" height="%d" rx="22"/></clipPath>' % (B, H)
-    bild += '<g clip-path="url(#rahmen)"><rect width="%d" height="%d" fill="%s"/></g>' % (B, H, f["hintergrund"])
-    x, y, breite = 12, 12, 776
-    inhalt = '<circle cx="%d" cy="%d" r="22" fill="%s" fill-opacity=".18"/>' % (x + 40, y + 36, f["text"])
-    inhalt += '<path d="M%d %dl15 9-15 9z" fill="%s"/>' % (x + 35, y + 27, f["text"])
-    inhalt += bild.text("Idee für den nächsten Stream", x + 76, y + 30, 15, f["text"], 500)
-    hoehen = welle(96)
-    balken = "".join('<rect x="%d" y="%.1f" width="3" height="%.1f" rx="1.5"/>' % (
-        x + 76 + i * 6, y + 52 - h * 9, h * 18) for i, h in enumerate(hoehen) if x + 76 + i * 6 < x + breite - 70)
-    breite_welle = breite - 70 - 76
-    inhalt += '<g fill="%s" fill-opacity=".3">%s</g>' % (f["text"], balken)
-    inhalt += ('<clipPath id="gespielt"><rect x="%d" y="%d" width="0" height="24">'
-               '<animate attributeName="width" values="0;%d;%d" keyTimes="0;.85;1" dur="9s" begin="1.5s" '
-               'repeatCount="indefinite"/></rect></clipPath>' % (x + 74, y + 40, breite_welle, breite_welle))
-    inhalt += '<g fill="%s" clip-path="url(#gespielt)">%s</g>' % (f["text"], balken)
-    inhalt += bild.text("0:42", x + breite - 16, y + 57, 12, f["text"], 500, anker="end")
-    bild += karte(x, y, breite, 72, f["karte"], f["linie"], .45, inhalt)
-    bild += ('<g class="k"%s><rect x="816" y="12" width="72" height="72" rx="22" fill="%s"/>'
-             '<path d="M852 34v28M838 48h28" stroke="%s" stroke-width="3.2" stroke-linecap="round"/></g>'
-             % (verzoegerung(.8), f["fab"], f["auf_fab"]))
     return bild
 
 
@@ -503,14 +500,14 @@ BESCHREIBUNG_LEISTE = {
     "ansicht": {"kacheln": "Als Liste anzeigen", "liste": "Als Kacheln anzeigen"},
     "mehr": {"kacheln": "Mehr", "liste": "Mehr"},
 }
-BESCHREIBUNG_NOTIZEN = {
-    "kacheln": "Mein Avatar steht neben Notizen über mich: Hallo, ich bin Cloaki, ein undefiniertes Lebewesen "
-               "im Internet. Furry, Gamer und Streamer aus Deutschland. Dazu woran ich gerade sitze und womit ich baue.",
-    "liste": "Mein Avatar steht neben allen Notizen über mich, untereinander als Liste.",
-}
-BESCHREIBUNG_UNTEN = {
-    "sprachnotiz": "Sprachnotiz: Idee für den nächsten Stream",
-    "neu": "Neue Notiz: Kontakt",
+BESCHREIBUNG_INHALT = {
+    "notizen": {
+        "kacheln": "Mein Avatar steht neben Notizen über mich: Hallo, ich bin Cloaki, ein undefiniertes Lebewesen "
+                   "im Internet. Furry, Gamer und Streamer aus Deutschland. Dazu eine Sprachnotiz, woran ich gerade "
+                   "sitze und womit ich baue.",
+        "liste": "Mein Avatar steht neben allen Notizen über mich, untereinander als Liste.",
+    },
+    "neu": {"kacheln": "Neue Notiz: Kontakt", "liste": "Neue Notiz: Kontakt"},
 }
 
 
@@ -527,11 +524,10 @@ def main():
             for name, x, breite in LEISTE_TEILE:
                 schreiben("kopf-%s-%s-%s.svg" % (ansicht, name, f["name"]),
                           leiste.fertig(BESCHREIBUNG_LEISTE[name][ansicht], (x, breite)))
-            schreiben("kopf-%s-notizen-%s.svg" % (ansicht, f["name"]),
-                      kopfinhalt(f, ansicht).fertig(BESCHREIBUNG_NOTIZEN[ansicht]))
-        unten = kopfunten(f)
-        for name, x, breite in UNTEN_TEILE:
-            schreiben("kopf-unten-%s-%s.svg" % (name, f["name"]), unten.fertig(BESCHREIBUNG_UNTEN[name], (x, breite)))
+            inhalt = kopfinhalt(f, ansicht)
+            for name, x, breite in INHALT_TEILE:
+                schreiben("kopf-%s-%s-%s.svg" % (ansicht, name, f["name"]),
+                          inhalt.fertig(BESCHREIBUNG_INHALT[name][ansicht], (x, breite)))
         schreiben("innotebox-%s.svg" % f["name"], projektkarte(f, "innotebox"))
         schreiben("solid-self-%s.svg" % f["name"], projektkarte(f, "solid_self"))
         schreiben("neu-%s.svg" % f["name"], meldung(f))
