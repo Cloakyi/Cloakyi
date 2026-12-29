@@ -11,8 +11,8 @@ import urllib.request
 
 PROJEKT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUELLEN = {
-    "innotebox": ("Cloakyi/innotebox", "InNoteBox "),
-    "solid_self": ("Cloakyi/solid-self", "Solid Self "),
+    "innotebox": ("Cloaki-Studio/innotebox", "InNoteBox "),
+    "solid_self": ("Cloaki-Studio/solid-self", "Solid Self "),
 }
 
 

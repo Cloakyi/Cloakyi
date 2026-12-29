@@ -10,8 +10,8 @@ Ich bin Furry, Gamer und Streamer aus Deutschland. Hier liegt der Quelltext von 
 
 ### Projekte
 
-<a href="https://github.com/Cloakyi/innotebox"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/innotebox-dunkel.svg"><img src="bilder/innotebox-hell.svg" width="49%" alt="InNoteBox: Notizen-App für Android. Eingang, Workspace und Archiv. Ohne Konto und ohne Server, KI nur auf dem Gerät, Abgleich über dein eigenes Google Drive."></picture></a>
-<a href="https://github.com/Cloakyi/solid-self"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/solid-self-dunkel.svg"><img src="bilder/solid-self-hell.svg" width="49%" alt="Solid Self: Mod für Minecraft. Mit Iris-Shadern sind Spieler, Köpfe, Piglins und NPCs wieder fest statt durchsichtig, und Umrisse in der Welt erfassen sie endlich auch. Für Minecraft 26.1 bis 26.3."></picture></a>
+<a href="https://github.com/Cloaki-Studio/innotebox"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/innotebox-dunkel.svg"><img src="bilder/innotebox-hell.svg" width="49%" alt="InNoteBox: Notizen-App für Android. Eingang, Workspace und Archiv. Ohne Konto und ohne Server, KI nur auf dem Gerät, Abgleich über dein eigenes Google Drive."></picture></a>
+<a href="https://github.com/Cloaki-Studio/solid-self"><picture><source media="(prefers-color-scheme: dark)" srcset="bilder/solid-self-dunkel.svg"><img src="bilder/solid-self-hell.svg" width="49%" alt="Solid Self: Mod für Minecraft. Mit Iris-Shadern sind Spieler, Köpfe, Piglins und NPCs wieder fest statt durchsichtig, und Umrisse in der Welt erfassen sie endlich auch. Für Minecraft 26.1 bis 26.3."></picture></a>
 
 ### Wo du mich findest
 
@@ -30,9 +30,9 @@ Ich bin Furry, Gamer und Streamer aus Deutschland. Hier liegt der Quelltext von 
 
 ### Kontakt
 
-Fragen und Fehler zu InNoteBox gehen an [support@cloaki.de](mailto:support@cloaki.de), alles andere an [info@cloaki.de](mailto:info@cloaki.de). Fehler in Solid Self meldest du am besten [direkt im Projekt](https://github.com/Cloakyi/solid-self/issues/new/choose).
+Fragen und Fehler zu InNoteBox gehen an [support@cloaki.de](mailto:support@cloaki.de), alles andere an [info@cloaki.de](mailto:info@cloaki.de). Fehler in Solid Self meldest du am besten [direkt im Projekt](https://github.com/Cloaki-Studio/solid-self/issues/new/choose).
 
-<a href="https://github.com/Cloakyi/innotebox/releases">
+<a href="https://github.com/Cloaki-Studio/innotebox/releases">
 <picture><source media="(prefers-color-scheme: dark)" srcset="bilder/neu-dunkel.svg"><img src="bilder/neu-hell.svg" width="100%" alt="Neu: die neueste Fassung von InNoteBox ist da."></picture>
 </a>
 
